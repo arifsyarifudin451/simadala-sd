@@ -1,0 +1,2 @@
+/* Satu-satunya setelan frontend. Tempel URL Web App Apps Script (berakhiran /exec). Jangan menaruh rahasia di sini. */
+window.CONFIG = { GAS_URL: 'https://script.google.com/macros/s/AKfycbyL9BpM3GqYQSGo5jiGM3dUNlN8QDxWXvNWm6fJrMZbRo6_PNRGgytZsRuObzDxOzt5/exec' };
