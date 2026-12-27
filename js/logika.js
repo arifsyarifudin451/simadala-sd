@@ -277,6 +277,18 @@ var KUR = (function () {
   function mingguUtuh(heb) { return Math.floor(heb / 5 + 1e-9); }
   function jpEfektif(heb, jp) { return mingguUtuh(heb) * jp; }
 
+  /**
+   * Bagi JP satu semester ke beberapa TP menurut bobot. Totalnya selalu = utuh × jp (JP efektif).
+   * Dibagi per minggu penuh agar Prosem rapi; bila TP lebih banyak daripada minggu, dibagi per JP.
+   */
+  function bagiJP(bobot, utuh, jp) {
+    var n = bobot.length, total = utuh * jp; if (!n || !total) return bobot.map(function () { return 0; });
+    var sat = utuh >= n ? jp : 1, unit = total / sat, jml = bobot.reduce(function (a, b) { return a + (Number(b) || 0); }, 0) || 1, ideal = bobot.map(function (b) { return unit * (Number(b) || 0) / jml; });
+    var o = ideal.map(function (x) { return Math.max(1, Math.floor(x + 1e-9)); }), sisa = unit - o.reduce(function (a, b) { return a + b; }, 0);
+    while (sisa !== 0) { var p = -1; o.forEach(function (x, i) { if (sisa < 0 && x <= (unit < n ? 0 : 1)) return; if (p < 0 || (sisa > 0 ? ideal[i] - x > ideal[p] - o[p] + 1e-9 : ideal[i] - x < ideal[p] - o[p] - 1e-9)) p = i; }); if (p < 0) break; o[p] += sisa > 0 ? 1 : -1; sisa += sisa > 0 ? -1 : 1; }
+    return o.map(function (x) { return x * sat; });
+  }
+
   /* ---------- Prosem: sebaran otomatis ---------- */
   /**
    * o: { minggu[], tp[{id,jp}], jp (per minggu), jadwal {hari:JP}, target, peta }
@@ -413,7 +425,7 @@ var KUR = (function () {
   }
 
   return { PERAN: PERAN, STATUS: STATUS, JENIS: JENIS, URUT_JENIS: URUT_JENIS, FASE: FASE, DIMENSI: DIMENSI, PRINSIP: PRINSIP, faseDari: faseDari, idDok: idDok, ampu: ampu, ampuFase: ampuFase, guru: guru, bolehLihat: bolehLihat, bolehSusun: bolehSusun,
-    urutTP: urutTP, nomoriTP: nomoriTP, judulTP: judulTP, siapkan: siapkan, mingguUtuh: mingguUtuh, jpEfektif: jpEfektif, sebar: sebar, pertemuan: pertemuan, paket: paket, sidik: sidik, bandingSidik: bandingSidik,
+    urutTP: urutTP, nomoriTP: nomoriTP, judulTP: judulTP, siapkan: siapkan, mingguUtuh: mingguUtuh, jpEfektif: jpEfektif, bagiJP: bagiJP, sebar: sebar, pertemuan: pertemuan, paket: paket, sidik: sidik, bandingSidik: bandingSidik,
     kktpLengkap: kktpLengkap, cekModul: cekModul, modulLengkap: modulLengkap, cekBahan: cekBahan, kelengkapan: kelengkapan, persen: persen };
 })();
 
